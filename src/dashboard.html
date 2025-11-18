@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentra Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <!-- React and Babel for development -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Dashboard Components -->
+    <script type="text/babel" src="Dashboard.js"></script>
+    <script type="text/babel" src="Sidebar.js"></script>
+    <script type="text/babel" src="LeadInbox.js"></script>
+    <script type="text/babel" src="LeadDetails.js"></script>
+    <script type="text/babel" src="SalesPipeline.js"></script>
+    <script type="text/babel" src="Notifications.js"></script>
+    <script type="text/babel" src="ProductInterest.js"></script>
+    <script type="text/babel" src="SolutionInterest.js"></script>
+    <script type="text/babel" src="Analytics.js"></script>
+    <script type="text/babel" src="TeamManagement.js"></script>
+    <script type="text/babel" src="NewsletterSubscribers.js"></script>
+
+    <script type="text/babel">
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+</body>
+
+</html>

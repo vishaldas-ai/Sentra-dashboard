@@ -1496,7 +1496,178 @@ app.post('/api/user-profile', (req, res) => {
   }
 });
 
-// Serve static files
+// CRM API Endpoints
+import { supabase } from './supabase.js';
+
+// Leads API
+app.get('/api/leads', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('leads')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    console.error('Error fetching leads:', error);
+    res.status(500).json({ error: 'Failed to fetch leads' });
+  }
+});
+
+app.post('/api/leads', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('leads')
+      .insert([req.body])
+      .select();
+
+    if (error) throw error;
+    res.json(data[0]);
+  } catch (error) {
+    console.error('Error creating lead:', error);
+    res.status(500).json({ error: 'Failed to create lead' });
+  }
+});
+
+app.put('/api/leads/:id', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('leads')
+      .update(req.body)
+      .eq('id', req.params.id)
+      .select();
+
+    if (error) throw error;
+    res.json(data[0]);
+  } catch (error) {
+    console.error('Error updating lead:', error);
+    res.status(500).json({ error: 'Failed to update lead' });
+  }
+});
+
+// Users API
+app.get('/api/users', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('users')
+      .select('*');
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ error: 'Failed to fetch users' });
+  }
+});
+
+// Newsletter subscribers API
+app.get('/api/newsletter-subscribers', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('newsletter_subscribers')
+      .select('*')
+      .order('subscribed_at', { ascending: false });
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    console.error('Error fetching subscribers:', error);
+    res.status(500).json({ error: 'Failed to fetch subscribers' });
+  }
+});
+
+app.post('/api/newsletter-subscribers', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ error: 'Email is required' });
+    }
+
+    const { data, error } = await supabase
+      .from('newsletter_subscribers')
+      .insert([{ email }])
+      .select();
+
+    if (error) throw error;
+    res.json(data[0]);
+  } catch (error) {
+    console.error('Error subscribing:', error);
+    res.status(500).json({ error: 'Failed to subscribe' });
+  }
+});
+
+// Products Interest API
+app.get('/api/products-interest', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('products_interest')
+      .select(`
+        *,
+        leads(full_name, company_name)
+      `)
+      .order('viewed_at', { ascending: false });
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    console.error('Error fetching products interest:', error);
+    res.status(500).json({ error: 'Failed to fetch products interest' });
+  }
+});
+
+// Solutions Interest API
+app.get('/api/solutions-interest', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('solutions_interest')
+      .select(`
+        *,
+        leads(full_name, company_name)
+      `)
+      .order('viewed_at', { ascending: false });
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    console.error('Error fetching solutions interest:', error);
+    res.status(500).json({ error: 'Failed to fetch solutions interest' });
+  }
+});
+
+// Analytics API
+app.get('/api/analytics', async (req, res) => {
+  try {
+    const { data: leads, error } = await supabase
+      .from('leads')
+      .select('stage, source, type_of_inquiry');
+
+    if (error) throw error;
+
+    const analytics = {
+      totalLeads: leads.length,
+      leadsByStage: {},
+      leadsBySource: {},
+      leadsByType: {},
+    };
+
+    leads.forEach(lead => {
+      analytics.leadsByStage[lead.stage] = (analytics.leadsByStage[lead.stage] || 0) + 1;
+      analytics.leadsBySource[lead.source] = (analytics.leadsBySource[lead.source] || 0) + 1;
+      analytics.leadsByType[lead.type_of_inquiry] = (analytics.leadsByType[lead.type_of_inquiry] || 0) + 1;
+    });
+
+    res.json(analytics);
+  } catch (error) {
+    console.error('Error fetching analytics:', error);
+    res.status(500).json({ error: 'Failed to fetch analytics' });
+  }
+});
+
+// Serve dashboard static files
+app.use('/dashboard', express.static('dist'));
+
+// Serve main static files
 app.use(express.static('.'));
 
 // Start server

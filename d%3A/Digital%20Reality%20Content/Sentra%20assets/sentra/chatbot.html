@@ -1,0 +1,49 @@
+// ... existing code ...
+</svg>
+<!-- prettier-ignore -->
+<div class="message-text" id="welcome-message">Hey there! How can I help you today?</div>
+</div>
+<div class="quick-replies">
+    <button class="quick-reply">Contact our team</button>
+    <button class="quick-reply">Learn about our solutions</button>
+    <button class="quick-reply">Explore our products</button>
+    <button class="quick-reply">Schedule a call</button>
+</div>
+</div>
+
+<!-- Chatbot Footer (shown after form submission) -->
+<div class="chat-form">
+    <form>
+        <input type="text" class="message-input">
+        <button type="submit">Submit</button>
+    </form>
+</div>
+<script>
+    const messageInput = document.querySelector('.message-input');
+    const chatBody = document.getElementById('chat-body');
+
+    function sendUserMessage(message) {
+        const userMessage = document.createElement('div');
+        userMessage.classList.add('message', 'user-message');
+        userMessage.innerHTML = `<div class="message-text">${message}</div>`;
+        chatBody.appendChild(userMessage);
+        chatBody.scrollTop = chatBody.scrollHeight;
+        // Here you would typically send the message to the chatbot backend
+    }
+
+    document.querySelectorAll('.quick-reply').forEach(button => {
+        button.addEventListener('click', () => {
+            const message = button.textContent;
+            sendUserMessage(message);
+        });
+    });
+
+    document.querySelector('.chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const message = messageInput.value.trim();
+        if (message) {
+            sendUserMessage(message);
+            messageInput.value = '';
+        }
+    });
+</script>
